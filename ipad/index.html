@@ -694,7 +694,7 @@ body{overflow:hidden}
   <button class="tab" data-page="checklistsPage"><span class="nav-ico">✓</span>Checklists</button>
 </div>
   <div class="topbar">
-    <div class="brand"><span class="plane">✈</span>A320 FLIGHT COMPANION <span id="appVersion">V4.17</span><span id="ipadInterfaceVersion" data-version="1.6.14" style="display:inline-block;margin-left:9px;padding:3px 8px;border-radius:7px;background:#e8f5ff;color:#17628e;font-size:12px;font-weight:800;vertical-align:middle">iPad V1.6.14</span> <button id="ipadUpdateButton" class="ipad-interface-update" onclick="ipadUpdateInterface()">Update iPad</button><span id="ipadUpdateStatus" role="status" aria-live="polite"></span></div>
+    <div class="brand"><span class="plane">✈</span>A320 FLIGHT COMPANION <span id="appVersion">V4.17</span><span id="ipadInterfaceVersion" data-version="1.6.15" style="display:inline-block;margin-left:9px;padding:3px 8px;border-radius:7px;background:#e8f5ff;color:#17628e;font-size:12px;font-weight:800;vertical-align:middle">iPad V1.6.15</span> <button id="ipadUpdateButton" class="ipad-interface-update" onclick="ipadUpdateInterface()">Update iPad</button><span id="ipadUpdateStatus" role="status" aria-live="polite"></span></div>
     <div class="topbar-actions"><button type="button" class="v3wx-refresh" id="privateCruiseLaunch">Private Cruise</button><button type="button" class="v3wx-refresh" id="checkForUpdatesTop">↻ CHECK UPDATE</button><button type="button" class="v3wx-refresh" id="v3SimbriefRefresh">↻ REFRESH SIMBRIEF</button><div class="conn"><span class="dot" id="dot"></span><span id="connectionText">CONNECTING…</span></div></div>
   </div>
 
@@ -4721,6 +4721,7 @@ async function ipadUpdateInterface(){
     <button type="button" id="cruiseAudition">Audition voice</button>
     <button type="button" id="cruiseConversation">Hear First Officer</button>
     <button type="button" id="cruiseOverride">Flirt now · Override</button>
+    <button type="button" id="cruiseLiveVoice">Open Live Voice</button>
     <p id="cruiseLine" aria-live="polite"></p>
     <button type="button" id="cruiseRemember">Remember that I like you to take the lead</button>
     <button type="button" id="cruiseForget">Forget preference</button>
@@ -4747,6 +4748,7 @@ async function ipadUpdateInterface(){
   let pin = '';
   let unlocked = false;
   let wasCruising = false;
+  let lastStatusPhase = null;
 
   function cruising() {
     return typeof V3WX !== 'undefined' && typeof v3TelemetryLive === 'function'
@@ -4758,10 +4760,11 @@ async function ipadUpdateInterface(){
     if (wasCruising && !inCruise) lock();
     wasCruising = inCruise;
     conversation.disabled = !inCruise;
-    if (unlocked) status.textContent = inCruise
+    if (unlocked && lastStatusPhase !== inCruise) status.textContent = inCruise
       ? 'Cruise conversation is available.'
       : 'You can audition the voice or use the manual override. Cruise dialogue opens in live cruise.';
-    else if (!pin) status.textContent = 'Choose six digits for this page session.';
+    else if (!unlocked && !pin) status.textContent = 'Choose six digits for this page session.';
+    if (unlocked) lastStatusPhase = inCruise;
   }
 
   function lock() {
@@ -4808,6 +4811,7 @@ async function ipadUpdateInterface(){
     }
     pin = candidate;
     unlocked = true;
+    lastStatusPhase = null;
     form.hidden = true;
     controls.hidden = false;
     find('cruiseUnlockButton').textContent = 'Unlock';
@@ -4830,6 +4834,14 @@ async function ipadUpdateInterface(){
   find('cruiseOverride').addEventListener('click', () => {
     if (!unlocked) return;
     speak("You called, Captain? I was wondering when you'd ask for my attention. You've got it now.");
+  });
+  find('cruiseLiveVoice').addEventListener('click', () => {
+    if (!unlocked) return;
+    if (location.protocol !== 'https:') {
+      status.textContent = 'Live Voice on iPad needs the private HTTPS address from your PC. For the PC headset, use Private Cruise on the Windows Companion.';
+      return;
+    }
+    window.open('/private-cruise', '_blank', 'noopener,noreferrer');
   });
   function savePreference(remember) {
     if (!unlocked) return;

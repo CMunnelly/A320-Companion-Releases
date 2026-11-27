@@ -1,6 +1,6 @@
 {
-  "version": "1.6.14",
-  "sha256": "8ab38efa8b58284e98558ff621a7de2997d95e5f3025dfeef646e986c2b8923f",
-  "minimum_pc_version": "4.31",
-  "notes": "Adds a manual First Officer flirt override in all flight phases after PIN unlock."
+  "version": "1.6.15",
+  "sha256": "0e039ff8ba07690f3fa85c67e37a81d2286fc3f94705d549fdcba81e16a424a7",
+  "minimum_pc_version": "4.33",
+  "notes": "Adds a Live Voice launcher for Private Cruise over the configured private HTTPS address."
 }
