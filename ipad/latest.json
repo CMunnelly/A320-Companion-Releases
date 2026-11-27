@@ -1,6 +1,6 @@
 {
-  "version": "1.6.15",
-  "sha256": "0e039ff8ba07690f3fa85c67e37a81d2286fc3f94705d549fdcba81e16a424a7",
-  "minimum_pc_version": "4.33",
-  "notes": "Adds a Live Voice launcher for Private Cruise over the configured private HTTPS address."
+  "version": "1.6.16",
+  "sha256": "492d483c26a809b5dacb141e86716da07e593a2cd9d9bd403addfd46fbc2a406",
+  "minimum_pc_version": "4.31",
+  "notes": "Private Cruise opens the standalone live voice page in a new Safari tab. Works with PC V4.31 or newer."
 }
