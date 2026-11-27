@@ -1,6 +1,6 @@
 {
-  "version": "1.6.16",
-  "sha256": "492d483c26a809b5dacb141e86716da07e593a2cd9d9bd403addfd46fbc2a406",
+  "version": "1.6.17",
+  "sha256": "e7dfbd6a0ad7ad9dd1531b16d01df90e567015357a82965770b6e2eff2107c0a",
   "minimum_pc_version": "4.31",
-  "notes": "Private Cruise opens the standalone live voice page in a new Safari tab. Works with PC V4.31 or newer."
+  "notes": "Opens Private Cruise in the same Safari tab and adds a return to the Flight dashboard."
 }
