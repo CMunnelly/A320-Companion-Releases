@@ -1,6 +1,6 @@
 {
-  "version": "1.6.13",
-  "sha256": "a4a61744b86e867a01061b2f3c303a8d9676bcadcc49b5efa337b08919f43c7f",
+  "version": "1.6.14",
+  "sha256": "8ab38efa8b58284e98558ff621a7de2997d95e5f3025dfeef646e986c2b8923f",
   "minimum_pc_version": "4.31",
-  "notes": "Places the Private Cruise launcher in the iPad top bar."
+  "notes": "Adds a manual First Officer flirt override in all flight phases after PIN unlock."
 }

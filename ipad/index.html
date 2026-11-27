@@ -694,7 +694,7 @@ body{overflow:hidden}
   <button class="tab" data-page="checklistsPage"><span class="nav-ico">✓</span>Checklists</button>
 </div>
   <div class="topbar">
-    <div class="brand"><span class="plane">✈</span>A320 FLIGHT COMPANION <span id="appVersion">V4.17</span><span id="ipadInterfaceVersion" data-version="1.6.13" style="display:inline-block;margin-left:9px;padding:3px 8px;border-radius:7px;background:#e8f5ff;color:#17628e;font-size:12px;font-weight:800;vertical-align:middle">iPad V1.6.13</span> <button id="ipadUpdateButton" class="ipad-interface-update" onclick="ipadUpdateInterface()">Update iPad</button><span id="ipadUpdateStatus" role="status" aria-live="polite"></span></div>
+    <div class="brand"><span class="plane">✈</span>A320 FLIGHT COMPANION <span id="appVersion">V4.17</span><span id="ipadInterfaceVersion" data-version="1.6.14" style="display:inline-block;margin-left:9px;padding:3px 8px;border-radius:7px;background:#e8f5ff;color:#17628e;font-size:12px;font-weight:800;vertical-align:middle">iPad V1.6.14</span> <button id="ipadUpdateButton" class="ipad-interface-update" onclick="ipadUpdateInterface()">Update iPad</button><span id="ipadUpdateStatus" role="status" aria-live="polite"></span></div>
     <div class="topbar-actions"><button type="button" class="v3wx-refresh" id="privateCruiseLaunch">Private Cruise</button><button type="button" class="v3wx-refresh" id="checkForUpdatesTop">↻ CHECK UPDATE</button><button type="button" class="v3wx-refresh" id="v3SimbriefRefresh">↻ REFRESH SIMBRIEF</button><div class="conn"><span class="dot" id="dot"></span><span id="connectionText">CONNECTING…</span></div></div>
   </div>
 
@@ -4720,6 +4720,7 @@ async function ipadUpdateInterface(){
     <select id="cruiseVoice"></select>
     <button type="button" id="cruiseAudition">Audition voice</button>
     <button type="button" id="cruiseConversation">Hear First Officer</button>
+    <button type="button" id="cruiseOverride">Flirt now · Override</button>
     <p id="cruiseLine" aria-live="polite"></p>
     <button type="button" id="cruiseRemember">Remember that I like you to take the lead</button>
     <button type="button" id="cruiseForget">Forget preference</button>
@@ -4759,7 +4760,7 @@ async function ipadUpdateInterface(){
     conversation.disabled = !inCruise;
     if (unlocked) status.textContent = inCruise
       ? 'Cruise conversation is available.'
-      : 'You can audition the voice now. Conversation opens in live cruise.';
+      : 'You can audition the voice or use the manual override. Cruise dialogue opens in live cruise.';
     else if (!pin) status.textContent = 'Choose six digits for this page session.';
   }
 
@@ -4825,6 +4826,10 @@ async function ipadUpdateInterface(){
     speak(remembered
       ? 'You asked me to remember that you like me to take the lead, Captain. I did. Now tell me how your day went.'
       : "We're settled at cruise. You've been very attentive, Captain. May I borrow a little of that attention? I think I'll choose our first topic.");
+  });
+  find('cruiseOverride').addEventListener('click', () => {
+    if (!unlocked) return;
+    speak("You called, Captain? I was wondering when you'd ask for my attention. You've got it now.");
   });
   function savePreference(remember) {
     if (!unlocked) return;
