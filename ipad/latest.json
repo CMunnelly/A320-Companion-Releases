@@ -1,6 +1,6 @@
 {
-  "version": "1.6.11",
-  "sha256": "1b984fa31479830df735f60d6c8359b9c2b5c69042f8c4e65b510474a0cb51af",
+  "version": "1.6.12",
+  "sha256": "19c1cd6e2abb125cdb55c4dfe98cc43d81d9b0ed9ab61d195b997908aa92650c",
   "minimum_pc_version": "4.31",
-  "notes": "Route-based controller journey, 119.990 ramp, airport/service identity fixes, repeat-sector preservation and background forecast progress. Requires PC 4.31."
+  "notes": "Adds an optional First Officer voice audition and scripted cruise preview with a session PIN and local preference recall."
 }
