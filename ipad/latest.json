@@ -1,6 +1,6 @@
 {
-  "version": "1.6.12",
-  "sha256": "19c1cd6e2abb125cdb55c4dfe98cc43d81d9b0ed9ab61d195b997908aa92650c",
+  "version": "1.6.13",
+  "sha256": "a4a61744b86e867a01061b2f3c303a8d9676bcadcc49b5efa337b08919f43c7f",
   "minimum_pc_version": "4.31",
-  "notes": "Adds an optional First Officer voice audition and scripted cruise preview with a session PIN and local preference recall."
+  "notes": "Places the Private Cruise launcher in the iPad top bar."
 }
