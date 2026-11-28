@@ -694,7 +694,7 @@ body{overflow:hidden}
   <button class="tab" data-page="checklistsPage"><span class="nav-ico">✓</span>Checklists</button>
 </div>
   <div class="topbar">
-    <div class="brand"><span class="plane">✈</span>A320 FLIGHT COMPANION <span id="appVersion">V4.17</span><span id="ipadInterfaceVersion" data-version="1.6.22" style="display:inline-block;margin-left:9px;padding:3px 8px;border-radius:7px;background:#e8f5ff;color:#17628e;font-size:12px;font-weight:800;vertical-align:middle">iPad V1.6.22</span> <button id="ipadUpdateButton" class="ipad-interface-update" onclick="ipadUpdateInterface()">Update iPad</button><span id="ipadUpdateStatus" role="status" aria-live="polite"></span></div>
+    <div class="brand"><span class="plane">✈</span>A320 FLIGHT COMPANION <span id="appVersion">V4.17</span><span id="ipadInterfaceVersion" data-version="1.6.23" style="display:inline-block;margin-left:9px;padding:3px 8px;border-radius:7px;background:#e8f5ff;color:#17628e;font-size:12px;font-weight:800;vertical-align:middle">iPad V1.6.23</span> <button id="ipadUpdateButton" class="ipad-interface-update" onclick="ipadUpdateInterface()">Update iPad</button><span id="ipadUpdateStatus" role="status" aria-live="polite"></span></div>
     <div class="topbar-actions"><a class="v3wx-refresh" id="chatgptLaunch" href="https://chatgpt.com/" rel="noreferrer" style="text-decoration:none">ChatGPT</a><button type="button" class="v3wx-refresh" id="checkForUpdatesTop">↻ CHECK UPDATE</button><button type="button" class="v3wx-refresh" id="v3SimbriefRefresh">↻ REFRESH SIMBRIEF</button><div class="conn"><span class="dot" id="dot"></span><span id="connectionText">CONNECTING…</span></div></div>
   </div>
 
@@ -779,7 +779,7 @@ body{overflow:hidden}
         <div class="home-card">
           <div class="home-card-head" style="background:#e9f6ff;color:#176ab5"><span>✈ &nbsp; CURRENT STATUS</span><span class="hcode home-status-state" id="homeStatusState">--</span></div>
           <div class="home-status">
-            <div id="flightChecklistAlert" class="flight-check-alert home-check-alert"><span>⚠</span><div><strong id="flightChecklistAlertTitle">CHECKLIST INCOMPLETE</strong><div id="flightChecklistAlertSub">Outstanding items</div></div><button type="button" id="flightChecklistAlertBtn">VIEW</button></div>
+            <div id="flightChecklistAlert" class="flight-check-alert home-check-alert"><span>⚠</span><div><strong id="flightChecklistAlertTitle">CHECKLIST INCOMPLETE</strong><div id="flightChecklistAlertSub">Outstanding items</div></div><button type="button" id="flightChecklistAlertBtn">VIEW</button><button type="button" id="flightChecklistFirstOfficer">First Officer</button></div>
             <div class="home-atc"><div><div class="home-stat-label">CURRENT ATC</div><strong id="currentFreq">---.---</strong><div id="currentController">Waiting</div></div><div><div class="home-stat-label">NEXT / STANDBY</div><strong id="nextFreq">---.---</strong><div id="nextController">--</div></div></div>
             <div style="margin-top:10px;font-size:12px;color:#6e8297"><strong>Last instruction:</strong> <span id="lastInstruction">No current instruction.</span></div>
           </div>
@@ -4777,13 +4777,170 @@ async function ipadUpdateInterface(){
     ['Destination weather','homeDestWeather'], ['Destination wind','homeDestWind'],
     ['Expected destination runway','homeDestRunway']
   ];
-  function checklistLines(checklist, heading) {
+  const configurationChecks = {
+    "cp_parking": [
+      "parking_brake",
+      1,
+      "parking brake",
+      "SET",
+      "RELEASED"
+    ],
+    "bs_parking": [
+      "parking_brake",
+      1,
+      "parking brake",
+      "SET",
+      "RELEASED"
+    ],
+    "es_parking": [
+      "parking_brake",
+      1,
+      "parking brake",
+      "SET",
+      "RELEASED"
+    ],
+    "pk_parking": [
+      "parking_brake",
+      1,
+      "parking brake",
+      "SET",
+      "RELEASED"
+    ],
+    "bs_seatbelts": [
+      "seatbelts",
+      1,
+      "seat belt switch",
+      "ON",
+      "OFF"
+    ],
+    "de_seatbelts": [
+      "seatbelts",
+      1,
+      "seat belt switch",
+      "ON",
+      "OFF"
+    ],
+    "pk_seatbelts": [
+      "seatbelts",
+      0,
+      "seat belt switch",
+      "ON",
+      "OFF"
+    ],
+    "bs_beacon": [
+      "beacon_light",
+      1,
+      "beacon",
+      "ON",
+      "OFF"
+    ],
+    "pk_beacon": [
+      "beacon_light",
+      0,
+      "beacon",
+      "ON",
+      "OFF"
+    ],
+    "btx_taxilight": [
+      "taxi_light",
+      1,
+      "taxi light",
+      "ON",
+      "OFF"
+    ],
+    "al_taxi": [
+      "taxi_light",
+      1,
+      "taxi light",
+      "ON",
+      "OFF"
+    ],
+    "pk_taxilight": [
+      "taxi_light",
+      0,
+      "taxi light",
+      "ON",
+      "OFF"
+    ],
+    "bt_lights": [
+      "landing_lights",
+      1,
+      "landing lights",
+      "ON",
+      "OFF"
+    ],
+    "ten_lights": [
+      "landing_lights",
+      0,
+      "landing lights",
+      "ON",
+      "OFF"
+    ],
+    "ap_lights": [
+      "landing_lights",
+      1,
+      "landing lights",
+      "ON",
+      "OFF"
+    ],
+    "al_lights": [
+      "landing_lights",
+      0,
+      "landing lights",
+      "ON",
+      "OFF"
+    ],
+    "bt_strobes": [
+      "strobe_lights",
+      1,
+      "strobes",
+      "ON",
+      "OFF"
+    ],
+    "al_strobes": [
+      "strobe_lights",
+      0,
+      "strobes",
+      "ON",
+      "OFF"
+    ],
+    "at_gear": [
+      "gear_handle",
+      0,
+      "gear lever",
+      "DOWN",
+      "UP"
+    ],
+    "ap_gear": [
+      "gear_handle",
+      1,
+      "gear lever",
+      "DOWN",
+      "UP"
+    ]
+  };
+
+  function configurationObservation(item,sim) {
+    const check = configurationChecks[item.id];
+    if (!check || !sim) return 'no live verification; ask the pilot';
+    const [field,expected,label,on,off] = check;
+    const reading = sim[field];
+    if (![0, 1, '0', '1', false, true].includes(reading)) return 'live value unavailable; ask the pilot';
+    const actual = Number(reading);
+    const state = label + ' ' + (actual === 1 ? on : off);
+    if (field === 'gear_handle') return state + ' observed; actual gear position requires pilot verification';
+    if (item.want === 'SET / AS REQUIRED') return state + ' observed; pilot to confirm what is required';
+    return state + ' observed; ' + (actual === expected ? 'matches required state at capture' : 'does not match required state; recheck');
+  }
+
+  function checklistLines(checklist, heading, sim = null, includeObservations = false) {
     const lines = [heading + ': ' + checklist.label];
     for (const section of checklist.sections) {
       lines.push('  ' + section.title);
       for (const item of section.items) {
         const done = item.type === 'manual' ? manualDoneCL(item.id) : checklistAutoLatched[item.id]?.done;
-        lines.push('    ' + item.name + ' — ' + (item.want || 'CHECK') + (done ? ' [confirmed]' : ' [unconfirmed]'));
+        const observation = includeObservations ? ' (' + configurationObservation(item,sim) + ')' : '';
+        lines.push('    ' + item.name + ' — ' + (item.want || 'CHECK') + (done ? ' [confirmed]' : ' [unconfirmed]') + observation);
       }
     }
     return lines;
@@ -4798,15 +4955,19 @@ async function ipadUpdateInterface(){
     dialog.showModal();
   }
 
-  get('clRunFirstOfficer').addEventListener('click', () => {
-    const selected = CHECKLISTS[checklistView];
+  function runChecklist(key) {
+    const selected = CHECKLISTS[key];
     if (!selected) return;
+    const sim = typeof V3WX !== 'undefined' && v3TelemetryLive(V3WX.sim) ? V3WX.sim : null;
     showHandoff('Run with First Officer', [
       'MSFS simulator checklist snapshot at ' + new Date().toISOString() + '.',
-      'Please run the selected checklist below as my First Officer in Voice. Start with the first unconfirmed item. Say one challenge at a time without giving away the expected response, then wait for me to confirm the required state. If my answer is unclear, repeat or clarify that item. If I ask a flight question or say hold, pause and resume at the same item when asked. Skip previously confirmed items unless I ask to start over. Say the checklist is complete only after all required responses. These spoken confirmations stay in this chat.',
-      ...checklistLines(selected, 'Selected checklist')
+      'Detect the relevant checklist from this snapshot and ask if I am ready when it is due. Once I accept, read one challenge at a time. If a captured setting conflicts with the expected state, flag it even if it was previously confirmed, and wait for me to recheck it. A setting that matched is evidence only at capture, not a current or automatic confirmation. For unavailable data and actual gear position, ask me to check. Skip previously confirmed items unless a captured mismatch needs recheck or I ask to start over. If I say hold, pause and resume at the same item when asked. These spoken confirmations stay in this chat.',
+      ...checklistLines(selected, 'Selected checklist', sim, true)
     ]);
-  });
+  }
+
+  get('clRunFirstOfficer').addEventListener('click', () => runChecklist(checklistView));
+  get('flightChecklistFirstOfficer').addEventListener('click', () => runChecklist(checklistDuePhase));
   launch.addEventListener('click', event => {
     event.preventDefault();
     const lines = fields.flatMap(([label,id]) => { const value = present(id); return value ? [label + ': ' + value] : []; });
