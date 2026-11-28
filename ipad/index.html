@@ -694,8 +694,8 @@ body{overflow:hidden}
   <button class="tab" data-page="checklistsPage"><span class="nav-ico">✓</span>Checklists</button>
 </div>
   <div class="topbar">
-    <div class="brand"><span class="plane">✈</span>A320 FLIGHT COMPANION <span id="appVersion">V4.17</span><span id="ipadInterfaceVersion" data-version="1.6.17" style="display:inline-block;margin-left:9px;padding:3px 8px;border-radius:7px;background:#e8f5ff;color:#17628e;font-size:12px;font-weight:800;vertical-align:middle">iPad V1.6.17</span> <button id="ipadUpdateButton" class="ipad-interface-update" onclick="ipadUpdateInterface()">Update iPad</button><span id="ipadUpdateStatus" role="status" aria-live="polite"></span></div>
-    <div class="topbar-actions"><a class="v3wx-refresh" id="privateCruiseLaunch" href="https://private-cruise-ipad.vercel.app/?from=companion" rel="noreferrer" style="text-decoration:none">Private Cruise</a><button type="button" class="v3wx-refresh" id="checkForUpdatesTop">↻ CHECK UPDATE</button><button type="button" class="v3wx-refresh" id="v3SimbriefRefresh">↻ REFRESH SIMBRIEF</button><div class="conn"><span class="dot" id="dot"></span><span id="connectionText">CONNECTING…</span></div></div>
+    <div class="brand"><span class="plane">✈</span>A320 FLIGHT COMPANION <span id="appVersion">V4.17</span><span id="ipadInterfaceVersion" data-version="1.6.18" style="display:inline-block;margin-left:9px;padding:3px 8px;border-radius:7px;background:#e8f5ff;color:#17628e;font-size:12px;font-weight:800;vertical-align:middle">iPad V1.6.18</span> <button id="ipadUpdateButton" class="ipad-interface-update" onclick="ipadUpdateInterface()">Update iPad</button><span id="ipadUpdateStatus" role="status" aria-live="polite"></span></div>
+    <div class="topbar-actions"><a class="v3wx-refresh" id="privateCruiseLaunch" href="https://private-cruise-ipad.vercel.app/?from=companion" rel="noreferrer" style="text-decoration:none">Private Cruise</a><a class="v3wx-refresh" id="chatgptLaunch" href="https://chatgpt.com/" rel="noreferrer" style="text-decoration:none">ChatGPT</a><button type="button" class="v3wx-refresh" id="checkForUpdatesTop">↻ CHECK UPDATE</button><button type="button" class="v3wx-refresh" id="v3SimbriefRefresh">↻ REFRESH SIMBRIEF</button><div class="conn"><span class="dot" id="dot"></span><span id="connectionText">CONNECTING…</span></div></div>
   </div>
 
   <div class="ribbon">
@@ -887,6 +887,15 @@ body{overflow:hidden}
   <section class="page" id="settingsPage">
     <div class="settings-page">
       <div class="settings-title"><h1>Settings</h1><p>Configure Flight Companion to match your simulator setup.</p></div>
+      <div class="settings-card">
+        <div class="settings-toolbar"><div><h2>ChatGPT shortcut</h2><p>Open your usual conversation directly from the top bar.</p></div></div>
+        <form class="cabin-tools" id="companionChatLinkForm">
+          <label>Private ChatGPT conversation URL <input type="url" id="companionChatLink" placeholder="https://chatgpt.com/c/…" autocomplete="off" spellcheck="false"></label>
+          <button type="submit">Save shortcut</button>
+        </form>
+        <p class="cabin-note">Copy the address from the signed-in conversation. Leave this blank to open the ChatGPT home page.</p>
+        <p class="cabin-note" id="companionChatLinkStatus" role="status"></p>
+      </div>
       <div class="settings-card"><div class="settings-toolbar"><div><h2>Integrations</h2><p>Enter your own details. SayIntentions is optional.</p></div></div><div class="cabin-tools"><label>SimBrief Pilot ID <input id="integrationPilot" inputmode="numeric" placeholder="Your numeric Pilot ID"></label><label>SayIntentions API key (optional) <input id="integrationKey" type="password" autocomplete="new-password" placeholder="Leave blank to keep saved key"></label><label><input id="integrationClear" type="checkbox"> Remove saved API key</label><label>SayIntentions developer key (for expected ATC frequencies) <input id="integrationDeveloperKey" type="password" autocomplete="new-password" placeholder="Leave blank to keep saved key"></label><label><input id="integrationDeveloperClear" type="checkbox"> Remove developer key</label><button id="integrationSave" type="button">Save integrations</button></div><p class="cabin-note">When no key is saved, Companion obtains it from your running SayIntentions client. Saved keys are protected by your Windows account. Keys are not displayed back to the browser.</p><p id="integrationStatus" role="status" class="cabin-note"></p></div><div class="settings-card"><div class="settings-toolbar"><div><h2>ApronLife</h2><p>Optional ground services for surrounding aircraft.</p></div></div><div class="cabin-tools"><label><input id="apronEnabled" type="checkbox" role="switch"> Use ApronLife · launch automatically with Companion</label><label style="flex:1;min-width:250px">Installed path on this PC <input id="apronPath" style="width:100%" placeholder="ApronLife.exe, ApronLife.cmd or its folder"></label><button id="apronSettingsSave" type="button">Save ApronLife settings</button></div><p class="cabin-note">Install ApronLife separately. Companion tries to find it in Downloads or its usual installation folders. Enabling launches ApronLife and requests ground services; ApronLife handles simulator readiness. Disabling prevents future automatic launches. Use Stop below to stop current services.</p><p id="apronSettingsMessage" class="cabin-note" role="status"></p></div><div class="settings-card"><h2>Satellite maps</h2><p>Google Maps satellite imagery. Requires your Google Maps JavaScript API key and a billing-enabled Google Cloud project.</p><div class="cabin-tools"><label>Google Maps API key <input type="password" id="arrivalMapKey" autocomplete="new-password" placeholder="Leave blank to retain saved key"></label><label><input type="checkbox" id="arrivalMapClear"> Remove saved key</label><button type="button" id="arrivalMapSave">Save map settings</button></div><p class="cabin-note">The browser receives this map key to load Google Maps. Restrict it to the Maps JavaScript API and your Companion web addresses; set usage quotas in Google Cloud. Imagery needs internet access.</p><p id="arrivalMapSettingsStatus" role="status"></p></div>      <div class="settings-card" id="apronPanel" hidden><div class="settings-toolbar"><div><h2>ApronLife</h2><p>Ground activity around surrounding aircraft</p></div><strong id="apronState" role="status">Checking…</strong></div><div class="cabin-tools"><button type="button" data-apron-action="start" aria-label="Launch ApronLife and start services">▶ Start</button><button type="button" data-apron-action="stop" aria-label="Stop ApronLife ground services">■ Stop</button><button type="button" data-apron-action="bridges" aria-label="Re-dock ApronLife jet bridges">↻ Re-dock bridges</button><button type="button" id="apronRefresh" aria-label="Refresh ApronLife status">⟳ Refresh</button></div><p class="cabin-note" id="apronMessage" role="status"></p></div>
 <div class="settings-tabs">
         <button class="settings-tabbtn active">▣ &nbsp; View Shortcuts</button>
@@ -4697,6 +4706,47 @@ async function ipadUpdateInterface(){
 
 </script>
 
+<script>
+(() => {
+  const storageKey = 'a320-chatgpt-conversation-link';
+  const home = 'https://chatgpt.com/';
+  const launch = document.getElementById('chatgptLaunch');
+  const input = document.getElementById('companionChatLink');
+  const status = document.getElementById('companionChatLinkStatus');
+  function privateConversation(value) {
+    try {
+      const url = new URL(value);
+      if (url.origin === 'https://chatgpt.com' && !url.username && !url.password
+          && /^\/(?:g\/[A-Za-z0-9_-]+\/)?c\/[A-Za-z0-9-]+\/?$/.test(url.pathname)) {
+        return url.origin + url.pathname;
+      }
+    } catch {}
+    return '';
+  }
+  try {
+    input.value = privateConversation(localStorage.getItem(storageKey));
+    launch.href = input.value || home;
+  } catch {}
+  document.getElementById('companionChatLinkForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const raw = input.value.trim();
+    const valid = raw ? privateConversation(raw) : '';
+    if (raw && !valid) {
+      status.textContent = 'Use the address of your signed-in ChatGPT conversation.';
+      return;
+    }
+    try {
+      if (valid) localStorage.setItem(storageKey, valid);
+      else localStorage.removeItem(storageKey);
+      launch.href = valid || home;
+      input.value = valid;
+      status.textContent = valid ? 'Conversation shortcut saved on this device.' : 'Shortcut set to ChatGPT home.';
+    } catch {
+      status.textContent = 'This browser could not save the shortcut.';
+    }
+  });
+})();
+</script>
 </body>
 </html>
 
