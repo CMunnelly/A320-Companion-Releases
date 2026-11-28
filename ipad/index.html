@@ -694,7 +694,7 @@ body{overflow:hidden}
   <button class="tab" data-page="checklistsPage"><span class="nav-ico">✓</span>Checklists</button>
 </div>
   <div class="topbar">
-    <div class="brand"><span class="plane">✈</span>A320 FLIGHT COMPANION <span id="appVersion">V4.17</span><span id="ipadInterfaceVersion" data-version="1.6.23" style="display:inline-block;margin-left:9px;padding:3px 8px;border-radius:7px;background:#e8f5ff;color:#17628e;font-size:12px;font-weight:800;vertical-align:middle">iPad V1.6.23</span> <button id="ipadUpdateButton" class="ipad-interface-update" onclick="ipadUpdateInterface()">Update iPad</button><span id="ipadUpdateStatus" role="status" aria-live="polite"></span></div>
+    <div class="brand"><span class="plane">✈</span>A320 FLIGHT COMPANION <span id="appVersion">V4.17</span><span id="ipadInterfaceVersion" data-version="1.6.24" style="display:inline-block;margin-left:9px;padding:3px 8px;border-radius:7px;background:#e8f5ff;color:#17628e;font-size:12px;font-weight:800;vertical-align:middle">iPad V1.6.24</span> <button id="ipadUpdateButton" class="ipad-interface-update" onclick="ipadUpdateInterface()">Update iPad</button><span id="ipadUpdateStatus" role="status" aria-live="polite"></span></div>
     <div class="topbar-actions"><a class="v3wx-refresh" id="chatgptLaunch" href="https://chatgpt.com/" rel="noreferrer" style="text-decoration:none">ChatGPT</a><button type="button" class="v3wx-refresh" id="checkForUpdatesTop">↻ CHECK UPDATE</button><button type="button" class="v3wx-refresh" id="v3SimbriefRefresh">↻ REFRESH SIMBRIEF</button><div class="conn"><span class="dot" id="dot"></span><span id="connectionText">CONNECTING…</span></div></div>
   </div>
 
@@ -4748,6 +4748,20 @@ async function ipadUpdateInterface(){
   });
 })();
 </script>
+<dialog id="spokenChecklist" aria-labelledby="spokenChecklistTitle" style="width:min(32rem,90vw);border:1px solid #b9cadc;border-radius:12px;padding:1rem;color:#183153;background:#f8fbff">
+  <h2 id="spokenChecklistTitle">First Officer checklist</h2>
+  <p id="spokenChecklistProgress"></p>
+  <h3 id="spokenChecklistItem" aria-live="polite"></h3>
+  <p id="spokenChecklistState"></p>
+  <p id="spokenChecklistStatus" role="status"></p>
+  <div class="cl-actionbar">
+    <button type="button" id="spokenChecklistConfirm">Confirm item</button>
+    <button type="button" id="spokenChecklistRepeat">Repeat item</button>
+    <button type="button" id="spokenChecklistVoice" aria-pressed="false">Enable voice replies</button>
+    <button type="button" id="spokenChecklistChat">Open in ChatGPT</button>
+    <form method="dialog"><button>Close</button></form>
+  </div>
+</dialog>
 <dialog id="chatgptFlightBrief" aria-labelledby="chatgptFlightBriefTitle" style="width:min(38rem,92vw);border:1px solid #b9cadc;border-radius:12px;padding:1rem;color:#183153;background:#f8fbff">
   <h2 id="chatgptFlightBriefTitle">Flight briefing for ChatGPT</h2>
   <p id="chatgptBriefInstructions">Copy the current briefing, then paste it into your First Officer chat before starting Voice.</p>
@@ -4966,8 +4980,130 @@ async function ipadUpdateInterface(){
     ]);
   }
 
-  get('clRunFirstOfficer').addEventListener('click', () => runChecklist(checklistView));
-  get('flightChecklistFirstOfficer').addEventListener('click', () => runChecklist(checklistDuePhase));
+  const runner = get('spokenChecklist');
+  const confirmItem = get('spokenChecklistConfirm');
+  const repeatItem = get('spokenChecklistRepeat');
+  const voice = get('spokenChecklistVoice');
+  const replyStatus = get('spokenChecklistStatus');
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const speech = window.speechSynthesis;
+  let session;
+  let listener;
+  let voiceEnabled = false;
+  let readSequence = 0;
+
+  const normalizeReply = value => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  function stopListening() {
+    const active = listener;
+    listener = null;
+    active?.abort();
+  }
+
+  function listen(item) {
+    if (!voiceEnabled || !item || item.type !== 'manual') return;
+    const active = new Recognition();
+    listener = active;
+    active.lang = 'en-GB';
+    active.onresult = event => {
+      if (listener !== active || session?.item !== item) return;
+      const answer = normalizeReply(event.results[0][0].transcript);
+      const accepted = (item.want || 'CHECK').split('/').map(normalizeReply);
+      if (accepted.includes('checked') || accepted.includes('check')) accepted.push('check','checked','checks');
+      if (answer === 'confirm item' || (answer && accepted.includes(answer))) confirmCurrentItem();
+      else replyStatus.textContent = 'Reply with the required state, say “confirm item”, or tap Confirm item.';
+    };
+    active.onerror = () => {
+      if (listener === active) replyStatus.textContent = 'Voice reply unavailable. Tap Confirm item or Repeat item.';
+    };
+    active.onend = () => { if (listener === active) listener = null; };
+    try {
+      active.start();
+      replyStatus.textContent = 'Listening for your reply. You can also tap Confirm item.';
+    } catch {
+      replyStatus.textContent = 'Voice reply unavailable. Tap Confirm item.';
+    }
+  }
+
+  function readCurrentItem() {
+    const sequence = ++readSequence;
+    stopListening();
+    speech?.cancel();
+    const item = session?.item;
+    if (!item) return;
+    const afterRead = () => { if (runner.open && sequence === readSequence) listen(item); };
+    if (!speech || !window.SpeechSynthesisUtterance) {
+      afterRead();
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(item.name);
+    utterance.lang = 'en-GB';
+    utterance.onend = afterRead;
+    utterance.onerror = afterRead;
+    speech.speak(utterance);
+  }
+
+  function refreshRunner() {
+    const items = allItemsCL(session.key);
+    const outstanding = items.filter(item => !itemStateCL(item, session.key).done);
+    session.item = outstanding[0];
+    get('spokenChecklistProgress').textContent = (items.length - outstanding.length) + ' of ' + items.length + ' complete';
+    get('spokenChecklistItem').textContent = session.item?.name || 'Checklist complete';
+    const sim = typeof V3WX !== 'undefined' && v3TelemetryLive(V3WX.sim) ? V3WX.sim : null;
+    get('spokenChecklistState').textContent = session.item
+      ? 'Required: ' + (session.item.want || 'CHECK') + ' · ' + configurationObservation(session.item, sim) : '';
+    confirmItem.disabled = session.item?.type !== 'manual';
+    repeatItem.disabled = !session.item;
+    voice.disabled = !Recognition || confirmItem.disabled;
+    replyStatus.textContent = session.item && confirmItem.disabled
+      ? 'Waiting for Companion to verify this item. Tap Repeat item to check again.' : '';
+    readCurrentItem();
+  }
+
+  function confirmCurrentItem() {
+    if (!runner.open || session?.item?.type !== 'manual') return;
+    if (session.plan !== checklistPlanKey) {
+      runner.close();
+      return;
+    }
+    checklistManual[session.item.id] = true;
+    saveChecklistManual();
+    updateChecklistAlertCL();
+    renderChecklistCL();
+    refreshRunner();
+  }
+
+  function openRunner(key) {
+    session = {key, plan:checklistPlanKey};
+    get('spokenChecklistTitle').textContent = CHECKLISTS[key].label;
+    voiceEnabled = false;
+    voice.setAttribute('aria-pressed','false');
+    voice.textContent = 'Enable voice replies';
+    voice.hidden = !Recognition;
+    runner.showModal();
+    refreshRunner();
+  }
+
+  runner.addEventListener('close', () => {
+    ++readSequence;
+    stopListening();
+    speech?.cancel();
+  });
+  confirmItem.addEventListener('click', confirmCurrentItem);
+  repeatItem.addEventListener('click', refreshRunner);
+  voice.addEventListener('click', () => {
+    voiceEnabled = !voiceEnabled;
+    voice.setAttribute('aria-pressed', String(voiceEnabled));
+    voice.textContent = voiceEnabled ? 'Disable voice replies' : 'Enable voice replies';
+    if (voiceEnabled) listen(session.item);
+    else { stopListening(); replyStatus.textContent = ''; }
+  });
+  get('spokenChecklistChat').addEventListener('click', () => {
+    const key = session.key;
+    runner.close();
+    runChecklist(key);
+  });
+  get('clRunFirstOfficer').addEventListener('click', () => openRunner(checklistView));
+  get('flightChecklistFirstOfficer').addEventListener('click', () => openRunner(checklistDuePhase));
   launch.addEventListener('click', event => {
     event.preventDefault();
     const lines = fields.flatMap(([label,id]) => { const value = present(id); return value ? [label + ': ' + value] : []; });

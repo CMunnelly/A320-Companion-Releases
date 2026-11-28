@@ -1,6 +1,6 @@
 {
-  "version": "1.6.23",
-  "sha256": "6cb2a76687001536a80a10ab41ac467abcc44ad12feaca947fcaa5521dc3596d",
+  "version": "1.6.24",
+  "sha256": "1e671d837171b4917ab16f20f4ebe3674880722fd5701a80d9ab6ce47a2aa7d6",
   "minimum_pc_version": "4.31",
-  "notes": "Adds a First Officer button to phase-based checklist warnings and captures supported live configuration checks."
+  "notes": "Runs spoken checklist challenges inside Flight Companion, with tap confirmation and optional browser voice replies."
 }
