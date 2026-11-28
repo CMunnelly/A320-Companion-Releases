@@ -694,7 +694,7 @@ body{overflow:hidden}
   <button class="tab" data-page="checklistsPage"><span class="nav-ico">✓</span>Checklists</button>
 </div>
   <div class="topbar">
-    <div class="brand"><span class="plane">✈</span>A320 FLIGHT COMPANION <span id="appVersion">V4.17</span><span id="ipadInterfaceVersion" data-version="1.6.19" style="display:inline-block;margin-left:9px;padding:3px 8px;border-radius:7px;background:#e8f5ff;color:#17628e;font-size:12px;font-weight:800;vertical-align:middle">iPad V1.6.19</span> <button id="ipadUpdateButton" class="ipad-interface-update" onclick="ipadUpdateInterface()">Update iPad</button><span id="ipadUpdateStatus" role="status" aria-live="polite"></span></div>
+    <div class="brand"><span class="plane">✈</span>A320 FLIGHT COMPANION <span id="appVersion">V4.17</span><span id="ipadInterfaceVersion" data-version="1.6.20" style="display:inline-block;margin-left:9px;padding:3px 8px;border-radius:7px;background:#e8f5ff;color:#17628e;font-size:12px;font-weight:800;vertical-align:middle">iPad V1.6.20</span> <button id="ipadUpdateButton" class="ipad-interface-update" onclick="ipadUpdateInterface()">Update iPad</button><span id="ipadUpdateStatus" role="status" aria-live="polite"></span></div>
     <div class="topbar-actions"><a class="v3wx-refresh" id="chatgptLaunch" href="https://chatgpt.com/" rel="noreferrer" style="text-decoration:none">ChatGPT</a><button type="button" class="v3wx-refresh" id="checkForUpdatesTop">↻ CHECK UPDATE</button><button type="button" class="v3wx-refresh" id="v3SimbriefRefresh">↻ REFRESH SIMBRIEF</button><div class="conn"><span class="dot" id="dot"></span><span id="connectionText">CONNECTING…</span></div></div>
   </div>
 
@@ -4779,8 +4779,27 @@ async function ipadUpdateInterface(){
   launch.addEventListener('click', event => {
     event.preventDefault();
     const lines = fields.flatMap(([label,id]) => { const value = present(id); return value ? [label + ': ' + value] : []; });
-    const transition = present('phaseTransition');
-    if (transition) lines.push((present('phaseTimingLabel') || 'Next phase estimate') + ': ' + transition);
+    const live = typeof V3WX !== 'undefined' && typeof v3TelemetryLive === 'function'
+      && v3TelemetryLive(V3WX.sim) ? V3WX.sim : null;
+    const phase = (present('homePhaseDisplay') || present('flightPhase')).toUpperCase();
+    const addEstimate = (label,value,unit) => {
+      if (value === null || value === undefined || value === '') return;
+      const number = Number(value);
+      if (Number.isFinite(number) && number >= 0) lines.push(label + ': ' + Math.round(number) + ' ' + unit);
+    };
+    if (live) {
+      if (phase === 'DESCENT' || phase === 'APPROACH') {
+        lines.push('Top of descent: passed. Descent is active.');
+      } else if (phase === 'CRUISE' || phase === 'CLIMB') {
+        addEstimate('Estimated time to top of descent (TOD)',live.tod_minutes,'min');
+        addEstimate('Estimated distance to top of descent (TOD)',live.tod_distance_ahead_nm,'NM');
+      }
+      if (['CLIMB','CRUISE','DESCENT','APPROACH'].includes(phase)) {
+        addEstimate('Estimated time remaining to destination',live.eta_minutes,'min');
+      }
+    } else {
+      lines.push('Live timing unavailable. Do not infer time or distance to top of descent from planned cruise level or destination distance.');
+    }
     area.value = [
       'MSFS Flight Companion snapshot at ' + new Date().toISOString() + '.',
       'Use this as situational context for our First Officer conversation. Treat it as a snapshot.',

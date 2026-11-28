@@ -1,6 +1,6 @@
 {
-  "version": "1.6.19",
-  "sha256": "2ee20a483b9ebf8ab76dfc4b011d97fff62c7d274b6c7da7a5540a8f58370643",
+  "version": "1.6.20",
+  "sha256": "4bb312e9de1f1f06baac017231e646e74da17007a5f08451895130351cfc0a3f",
   "minimum_pc_version": "4.31",
-  "notes": "Replaces the Private Cruise launcher with a flight briefing handoff to the ChatGPT First Officer."
+  "notes": "Adds live top-of-descent timing and distance to the ChatGPT briefing."
 }
