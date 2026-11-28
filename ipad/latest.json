@@ -1,6 +1,6 @@
 {
-  "version": "1.6.18",
-  "sha256": "d35136cefeb0998e91d7979073120c4b3e041a690041befc4945518066f39676",
+  "version": "1.6.19",
+  "sha256": "2ee20a483b9ebf8ab76dfc4b011d97fff62c7d274b6c7da7a5540a8f58370643",
   "minimum_pc_version": "4.31",
-  "notes": "Adds a ChatGPT shortcut and an optional locally saved conversation link."
+  "notes": "Replaces the Private Cruise launcher with a flight briefing handoff to the ChatGPT First Officer."
 }
