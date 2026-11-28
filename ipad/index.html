@@ -694,7 +694,7 @@ body{overflow:hidden}
   <button class="tab" data-page="checklistsPage"><span class="nav-ico">✓</span>Checklists</button>
 </div>
   <div class="topbar">
-    <div class="brand"><span class="plane">✈</span>A320 FLIGHT COMPANION <span id="appVersion">V4.17</span><span id="ipadInterfaceVersion" data-version="1.6.24" style="display:inline-block;margin-left:9px;padding:3px 8px;border-radius:7px;background:#e8f5ff;color:#17628e;font-size:12px;font-weight:800;vertical-align:middle">iPad V1.6.24</span> <button id="ipadUpdateButton" class="ipad-interface-update" onclick="ipadUpdateInterface()">Update iPad</button><span id="ipadUpdateStatus" role="status" aria-live="polite"></span></div>
+    <div class="brand"><span class="plane">✈</span>A320 FLIGHT COMPANION <span id="appVersion">V4.17</span><span id="ipadInterfaceVersion" data-version="1.6.25" style="display:inline-block;margin-left:9px;padding:3px 8px;border-radius:7px;background:#e8f5ff;color:#17628e;font-size:12px;font-weight:800;vertical-align:middle">iPad V1.6.25</span> <button id="ipadUpdateButton" class="ipad-interface-update" onclick="ipadUpdateInterface()">Update iPad</button><span id="ipadUpdateStatus" role="status" aria-live="polite"></span></div>
     <div class="topbar-actions"><a class="v3wx-refresh" id="chatgptLaunch" href="https://chatgpt.com/" rel="noreferrer" style="text-decoration:none">ChatGPT</a><button type="button" class="v3wx-refresh" id="checkForUpdatesTop">↻ CHECK UPDATE</button><button type="button" class="v3wx-refresh" id="v3SimbriefRefresh">↻ REFRESH SIMBRIEF</button><div class="conn"><span class="dot" id="dot"></span><span id="connectionText">CONNECTING…</span></div></div>
   </div>
 
@@ -998,6 +998,7 @@ body{overflow:hidden}
           <div class="cl-main-head"><div class="cl-current-heading"><small>SELECTED CHECKLIST</small><h2 id="clCurrentTitle" aria-live="polite">COCKPIT PREPARATION</h2></div><span class="progress-text" id="clCurrentProgress">--</span></div>
           <div class="cl-table-head"><span>Item</span><span>Required state</span><span>Status</span></div>
           <button type="button" class="v3wx-refresh" id="clRunFirstOfficer" style="margin:0 0 10px">Run with First Officer</button>
+          <div style="margin-bottom:10px"><button type="button" class="v3wx-refresh" id="clExportFirstOfficer">Save ChatGPT checklist file</button></div>
           <div id="clChecklist"></div>
           <div class="cl-actionbar"><button type="button" id="clPrevChecklist">← Previous Checklist</button><button type="button" id="clResetChecklist">↻ Reset Checklist</button><button type="button" class="primary" id="clConfirmManual">✓ Confirm All Items</button><button type="button" class="next" id="clNextChecklist">Next Checklist →</button></div>
         </div>
@@ -4946,6 +4947,33 @@ async function ipadUpdateInterface(){
     if (item.want === 'SET / AS REQUIRED') return state + ' observed; pilot to confirm what is required';
     return state + ' observed; ' + (actual === expected ? 'matches required state at capture' : 'does not match required state; recheck');
   }
+
+  get('clExportFirstOfficer').addEventListener('click', () => {
+    const lines = [
+      'A320 Flight Companion — MSFS checklist reference',
+      'Use these simulator checklists when I ask for one by name in Voice.',
+      'Read only the item name, one at a time. Wait for my reply. After a matching response, say the next item immediately without saying checked or confirmed yourself.',
+      'If my answer is unclear or differs from the required response, ask me to recheck that item. Say checklist complete once the last item is confirmed.',
+      'If I say hold, pause. Resume at the same item when asked. The file contains templates only. Ask me where to start if I want to resume and you do not know my progress.',
+      ''
+    ];
+    for (const checklist of Object.values(CHECKLISTS)) {
+      lines.push(checklist.label);
+      for (const section of checklist.sections) {
+        lines.push('  ' + section.title);
+        for (const item of section.items) lines.push('    ' + item.name + ' — ' + (item.want || 'CHECK'));
+      }
+      lines.push('');
+    }
+    const url = URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'A320-First-Officer-Checklists.txt';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  });
 
   function checklistLines(checklist, heading, sim = null, includeObservations = false) {
     const lines = [heading + ': ' + checklist.label];

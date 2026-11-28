@@ -1,6 +1,6 @@
 {
-  "version": "1.6.24",
-  "sha256": "1e671d837171b4917ab16f20f4ebe3674880722fd5701a80d9ab6ce47a2aa7d6",
+  "version": "1.6.25",
+  "sha256": "a23428936cb1ab47592ac7c6110b9c854ddc6c1d2f8413a2e8d30c698749c02a",
   "minimum_pc_version": "4.31",
-  "notes": "Runs spoken checklist challenges inside Flight Companion, with tap confirmation and optional browser voice replies."
+  "notes": "Exports all simulator checklist templates as one text file for the user's ChatGPT First Officer chat."
 }
