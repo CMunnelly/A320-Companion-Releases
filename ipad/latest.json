@@ -1,6 +1,6 @@
 {
-  "version": "1.6.21",
-  "sha256": "556ce4f1e469fa3b3ee70efb3fb75dd6a0a7d3bc52a5f85ff6eed91440ba4baa",
+  "version": "1.6.22",
+  "sha256": "dafdd746765f6dde8714826fa21aee079574f198c4848c00420cd4ab2d73d7e7",
   "minimum_pc_version": "4.31",
-  "notes": "Adds simulator checklist challenge, response and saved progress to the ChatGPT handoff."
+  "notes": "Adds a dedicated Run with First Officer button for the selected simulator checklist."
 }

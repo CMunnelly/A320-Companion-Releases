@@ -694,7 +694,7 @@ body{overflow:hidden}
   <button class="tab" data-page="checklistsPage"><span class="nav-ico">✓</span>Checklists</button>
 </div>
   <div class="topbar">
-    <div class="brand"><span class="plane">✈</span>A320 FLIGHT COMPANION <span id="appVersion">V4.17</span><span id="ipadInterfaceVersion" data-version="1.6.21" style="display:inline-block;margin-left:9px;padding:3px 8px;border-radius:7px;background:#e8f5ff;color:#17628e;font-size:12px;font-weight:800;vertical-align:middle">iPad V1.6.21</span> <button id="ipadUpdateButton" class="ipad-interface-update" onclick="ipadUpdateInterface()">Update iPad</button><span id="ipadUpdateStatus" role="status" aria-live="polite"></span></div>
+    <div class="brand"><span class="plane">✈</span>A320 FLIGHT COMPANION <span id="appVersion">V4.17</span><span id="ipadInterfaceVersion" data-version="1.6.22" style="display:inline-block;margin-left:9px;padding:3px 8px;border-radius:7px;background:#e8f5ff;color:#17628e;font-size:12px;font-weight:800;vertical-align:middle">iPad V1.6.22</span> <button id="ipadUpdateButton" class="ipad-interface-update" onclick="ipadUpdateInterface()">Update iPad</button><span id="ipadUpdateStatus" role="status" aria-live="polite"></span></div>
     <div class="topbar-actions"><a class="v3wx-refresh" id="chatgptLaunch" href="https://chatgpt.com/" rel="noreferrer" style="text-decoration:none">ChatGPT</a><button type="button" class="v3wx-refresh" id="checkForUpdatesTop">↻ CHECK UPDATE</button><button type="button" class="v3wx-refresh" id="v3SimbriefRefresh">↻ REFRESH SIMBRIEF</button><div class="conn"><span class="dot" id="dot"></span><span id="connectionText">CONNECTING…</span></div></div>
   </div>
 
@@ -997,6 +997,7 @@ body{overflow:hidden}
         <div class="cl-main-card">
           <div class="cl-main-head"><div class="cl-current-heading"><small>SELECTED CHECKLIST</small><h2 id="clCurrentTitle" aria-live="polite">COCKPIT PREPARATION</h2></div><span class="progress-text" id="clCurrentProgress">--</span></div>
           <div class="cl-table-head"><span>Item</span><span>Required state</span><span>Status</span></div>
+          <button type="button" class="v3wx-refresh" id="clRunFirstOfficer" style="margin:0 0 10px">Run with First Officer</button>
           <div id="clChecklist"></div>
           <div class="cl-actionbar"><button type="button" id="clPrevChecklist">← Previous Checklist</button><button type="button" id="clResetChecklist">↻ Reset Checklist</button><button type="button" class="primary" id="clConfirmManual">✓ Confirm All Items</button><button type="button" class="next" id="clNextChecklist">Next Checklist →</button></div>
         </div>
@@ -4749,7 +4750,7 @@ async function ipadUpdateInterface(){
 </script>
 <dialog id="chatgptFlightBrief" aria-labelledby="chatgptFlightBriefTitle" style="width:min(38rem,92vw);border:1px solid #b9cadc;border-radius:12px;padding:1rem;color:#183153;background:#f8fbff">
   <h2 id="chatgptFlightBriefTitle">Flight briefing for ChatGPT</h2>
-  <p>Copy the current briefing, then paste it into your First Officer chat before starting Voice.</p>
+  <p id="chatgptBriefInstructions">Copy the current briefing, then paste it into your First Officer chat before starting Voice.</p>
   <textarea id="chatgptBriefText" aria-label="Current flight briefing" rows="12" readonly style="width:100%;box-sizing:border-box"></textarea>
   <button type="button" id="copyChatgptBrief">Copy and open ChatGPT</button>
   <a id="chatgptWithoutBrief" href="https://chatgpt.com/" rel="noreferrer">Open ChatGPT</a>
@@ -4776,6 +4777,36 @@ async function ipadUpdateInterface(){
     ['Destination weather','homeDestWeather'], ['Destination wind','homeDestWind'],
     ['Expected destination runway','homeDestRunway']
   ];
+  function checklistLines(checklist, heading) {
+    const lines = [heading + ': ' + checklist.label];
+    for (const section of checklist.sections) {
+      lines.push('  ' + section.title);
+      for (const item of section.items) {
+        const done = item.type === 'manual' ? manualDoneCL(item.id) : checklistAutoLatched[item.id]?.done;
+        lines.push('    ' + item.name + ' — ' + (item.want || 'CHECK') + (done ? ' [confirmed]' : ' [unconfirmed]'));
+      }
+    }
+    return lines;
+  }
+
+  function showHandoff(title,lines) {
+    get('chatgptFlightBriefTitle').textContent = title;
+    get('chatgptBriefInstructions').textContent = 'Copy and paste this into your First Officer chat, then start Voice.';
+    area.value = lines.join('\n');
+    get('chatgptWithoutBrief').href = launch.href;
+    status.textContent = '';
+    dialog.showModal();
+  }
+
+  get('clRunFirstOfficer').addEventListener('click', () => {
+    const selected = CHECKLISTS[checklistView];
+    if (!selected) return;
+    showHandoff('Run with First Officer', [
+      'MSFS simulator checklist snapshot at ' + new Date().toISOString() + '.',
+      'Please run the selected checklist below as my First Officer in Voice. Start with the first unconfirmed item. Say one challenge at a time without giving away the expected response, then wait for me to confirm the required state. If my answer is unclear, repeat or clarify that item. If I ask a flight question or say hold, pause and resume at the same item when asked. Skip previously confirmed items unless I ask to start over. Say the checklist is complete only after all required responses. These spoken confirmations stay in this chat.',
+      ...checklistLines(selected, 'Selected checklist')
+    ]);
+  });
   launch.addEventListener('click', event => {
     event.preventDefault();
     const lines = fields.flatMap(([label,id]) => { const value = present(id); return value ? [label + ': ' + value] : []; });
@@ -4805,28 +4836,15 @@ async function ipadUpdateInterface(){
       if (due) {
         const keys = Object.keys(CHECKLISTS);
         const next = CHECKLISTS[keys[keys.indexOf(checklistDuePhase) + 1]];
-        const list = (checklist, heading) => {
-          lines.push(heading + ': ' + checklist.label);
-          for (const section of checklist.sections) {
-            lines.push('  ' + section.title);
-            for (const item of section.items) {
-              const done = item.type === 'manual' ? manualDoneCL(item.id) : checklistAutoLatched[item.id]?.done;
-              lines.push('    ' + item.name + ' — ' + (item.want || 'CHECK') + (done ? ' [confirmed]' : ' [unconfirmed]'));
-            }
-          }
-        };
-        list(due, 'Checklist due in Companion');
-        if (next) list(next, 'Next checklist for preparation');
+        lines.push(...checklistLines(due, 'Checklist due in Companion'));
+        if (next) lines.push(...checklistLines(next, 'Next checklist for preparation'));
       }
     }
-    area.value = [
+    showHandoff('Flight briefing for ChatGPT', [
       'MSFS Flight Companion snapshot at ' + new Date().toISOString() + '.',
       'Use this as a snapshot for natural simulator cockpit conversation. Answer flight questions briefly. When I ask for a checklist, read the next unconfirmed challenge and wait for my spoken response before moving on. Keep track within this chat. The Companion itself is read-only from this conversation. Acknowledge a completed checklist only after the required responses. Ask for a fresh snapshot if timing or status may have changed.',
       ...lines
-    ].join('\n');
-    get('chatgptWithoutBrief').href = launch.href;
-    status.textContent = '';
-    dialog.showModal();
+    ]);
   });
   get('copyChatgptBrief').addEventListener('click', async () => {
     try {
