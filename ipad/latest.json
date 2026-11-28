@@ -1,6 +1,6 @@
 {
-  "version": "1.6.20",
-  "sha256": "4bb312e9de1f1f06baac017231e646e74da17007a5f08451895130351cfc0a3f",
+  "version": "1.6.21",
+  "sha256": "556ce4f1e469fa3b3ee70efb3fb75dd6a0a7d3bc52a5f85ff6eed91440ba4baa",
   "minimum_pc_version": "4.31",
-  "notes": "Adds live top-of-descent timing and distance to the ChatGPT briefing."
+  "notes": "Adds simulator checklist challenge, response and saved progress to the ChatGPT handoff."
 }
